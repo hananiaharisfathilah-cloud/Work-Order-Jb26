@@ -29,6 +29,7 @@
   .chip{width:auto;display:inline-block;padding:7px 11px;background:var(--accent2);color:var(--accent);border:0;border-radius:999px;font-size:13px;font-weight:600}
   .chip.tab{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
   .chip.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  [hidden]{display:none!important}
   .two>div{min-width:0}
   .card{overflow:hidden}
   input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:48px;text-align:left}
@@ -71,12 +72,11 @@
     <h2>Project</h2>
     <label for="proj">Choose project</label>
     <select id="proj"></select>
-    <div class="two" style="margin-top:10px">
-      <div><label for="pn">Project Name</label><input id="pn" list="pnl" value="MBJB TL" autocomplete="off"></div>
-      <div><label for="pc">Project Code</label><input id="pc" list="pcl" value="2521SM" autocomplete="off"></div>
+    <p class="msg" id="projNote" style="margin:6px 0 0"></p>
+    <div class="two" id="projOther" style="margin-top:10px" hidden>
+      <div><label for="pn">Project Name</label><input id="pn" value="MBJB TL" autocomplete="off"></div>
+      <div><label for="pc">Project Code</label><input id="pc" value="2521SM" autocomplete="off"></div>
     </div>
-    <datalist id="pnl"><option value="MBJB TL"><option value="MBJB"></datalist>
-    <datalist id="pcl"><option value="2521SM"><option value="2615SM"></datalist>
     <label for="sub">Subcon</label>
     <select id="sub">
       <option>Kemajuan Utama</option><option>Nazham Electrical</option><option>Naz Teras</option><option>Arhayu</option><option value="__other">Other...</option>
@@ -204,6 +204,7 @@ function update(){
   $('wa').href=ok?'https://wa.me/?text='+encodeURIComponent(b.text):'#';
   $('hint').className='msg'+(ok?'':' bad');
   $('hint').textContent=ok?'Looks complete.':'Still needed: '+b.miss.join(', ');
+  $('projNote').textContent=($('proj').value&&$('proj').value!=='__other')?'Project name in the message: '+$('pn').value:'';
   const sb=$('siteBtn');
   if(site){sb.className='pick';sb.replaceChildren(el('b',{text:site.split(' - ')[0]}),site.indexOf(' - ')>0?' - '+site.split(' - ').slice(1).join(' - '):'');}
   else{sb.className='pick empty';sb.textContent='Tap to choose junction (Zon A / B / C)';}
@@ -288,12 +289,17 @@ if(saved.sub&&[...$('sub').options].some(o=>o.value===saved.sub))$('sub').value=
 if(saved.subOther)$('subOther').value=saved.subOther;
 $('subOther').hidden=$('sub').value!=='__other';
 (function(){
-  const s=$('proj');
-  s.replaceChildren(el('option',{value:'',text:'Choose project...'}),...D.P.map(p=>el('option',{value:p[0],text:p[0]+' - '+p[1]})));
-  const sync=()=>{s.value=D.P.some(p=>p[0]===$('pc').value.trim())?$('pc').value.trim():'';};
-  s.onchange=()=>{const p=D.P.find(x=>x[0]===s.value);if(p){$('pn').value=p[2];$('pc').value=p[0];}update();};
-  $('pc').addEventListener('input',sync);
-  sync();
+  const s=$('proj'),box=$('projOther');
+  s.replaceChildren(el('option',{value:'',text:'Choose project...'}),...D.P.map(p=>el('option',{value:p[0],text:p[0]+' - '+p[1]})),el('option',{value:'__other',text:'Other (type code and name)'}));
+  const known=()=>D.P.some(p=>p[0]===$('pc').value.trim());
+  s.onchange=()=>{
+    const p=D.P.find(x=>x[0]===s.value);
+    if(p){$('pn').value=p[2];$('pc').value=p[0];}
+    else{$('pn').value='';$('pc').value='';}
+    box.hidden=s.value!=='__other';update();
+  };
+  if(known())s.value=$('pc').value.trim();else if($('pc').value.trim())s.value='__other';
+  box.hidden=s.value!=='__other';
 })();
 drawFavs();renderMats();update();
 </script>
